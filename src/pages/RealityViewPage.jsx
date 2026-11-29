@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { RealityView } from '../three/RealityView.js';
 
-const TEMPERATURE_F = 68;
 const timeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 
 const INITIAL_HUD = {
@@ -16,32 +15,8 @@ const INITIAL_HUD = {
 function TopBar({ hud }) {
   return (
     <div id="topbar">
-      <div className="tb-left">
-        <div className="hud-item"><span className="dot" /><span>PRN</span></div>
-        <div className="hud-item"><span>{hud.range}</span><span style={{ fontSize: 11 }}>mi</span></div>
-        <div className="hud-item"><span className="big">{hud.mph}<span className="unit">MPH</span></span></div>
-        <div className="hud-item"><span className="gear">D</span></div>
-      </div>
-      <div className="hud-item">
-        <span>{timeFormat.format(hud.now).toLowerCase()}</span>
-        <span className="dot warn" />
-        <span>{TEMPERATURE_F}°F</span>
-      </div>
-    </div>
-  );
-}
-
-function NavPanel() {
-  return (
-    <div id="navpanel">
-      <div className="nav-row">
-        <div className="nav-turn right">↑</div>
-        <div>
-          <div className="nav-street">Shelter Island Dr</div>
-          <div className="nav-dist">0.1 mi · 右转</div>
-        </div>
-        <div className="speed-limit">30</div>
-      </div>
+      <div className="hud-item"><span>{hud.range}</span><span style={{ fontSize: 11 }}>mi</span></div>
+      <div className="hud-item"><span className="big">{hud.mph}<span className="unit">MPH</span></span></div>
     </div>
   );
 }
@@ -55,60 +30,6 @@ function TripCard({ hud, onEndTrip }) {
       <div className="trip-btn" onClick={onEndTrip}>End Trip</div>
       <div className="battery"><div className="battery-fill" style={{ width: `${hud.battery.toFixed(1)}%` }} /></div>
       <div id="batlabel"><span>电池</span><span>{Math.round(hud.battery)}%</span></div>
-    </div>
-  );
-}
-
-function MediaBar() {
-  return (
-    <div id="mediabar">
-      <div className="media-art" />
-      <div className="media-info">
-        <div className="media-title">Eshghe Man</div>
-        <div className="media-artist">Moin</div>
-      </div>
-      <div className="media-controls">
-        <div className="media-btn">⏮</div>
-        <div className="media-btn play">▶</div>
-        <div className="media-btn">⏭</div>
-        <div className="media-btn">⟲</div>
-        <div className="media-btn">🔍</div>
-      </div>
-    </div>
-  );
-}
-
-function BottomRow() {
-  const items = [
-    { icon: '🚗', label: 'Car' },
-    null, // 温度单独渲染
-    { icon: '🪑', label: 'Seat' },
-    { icon: '📞', label: 'Phone' },
-    { icon: '🟢', label: 'Music' },
-    { icon: '🎵', label: 'Media' },
-    'sep',
-    { icon: '📱', label: 'Apps' },
-    { icon: '🔊', label: 'Vol' },
-  ];
-  return (
-    <div id="bottomrow">
-      {items.map((it, i) => {
-        if (it === 'sep') return <div key={i} className="sep" />;
-        if (it === null) {
-          return (
-            <div className="bottom-item" key={i}>
-              <div className="icon">🌡</div>
-              <div className="temp">{TEMPERATURE_F}°F</div>
-            </div>
-          );
-        }
-        return (
-          <div className="bottom-item" key={i}>
-            <div className="icon">{it.icon}</div>
-            <div className="label">{it.label}</div>
-          </div>
-        );
-      })}
     </div>
   );
 }
@@ -158,6 +79,7 @@ export default function RealityViewPage() {
   }, [togglePause, toggleTopdown]);
 
   const endTrip = useCallback(() => {
+    viewRef.current?.endTrip();
     setTripEnded(true);
     setTimeout(() => setTripEnded(false), 2200);
   }, []);
@@ -167,11 +89,8 @@ export default function RealityViewPage() {
       <div id="stage" ref={stageRef} />
       <div id="hud">
         <TopBar hud={hud} />
-        <NavPanel />
-        <div id="midmode">{tripEnded ? '行程已结束' : 'Driving Home'}</div>
+        {tripEnded && <div id="midmode">行程已结束</div>}
         <TripCard hud={hud} onEndTrip={endTrip} />
-        <MediaBar />
-        <BottomRow />
       </div>
       <div id="toolbar">
         <button className={topdown ? 'active' : ''} onClick={toggleTopdown}>

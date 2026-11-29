@@ -127,8 +127,6 @@ export function createVehicle(type, colorHex, opts = {}) {
     g.add(mir);
   }
 
-  g.userData.wheels = wheels;
-  g.userData.wheelR = wheelR;
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return g;
+  return { group: g, wheels, wheelR };
 }
