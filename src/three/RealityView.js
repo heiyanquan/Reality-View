@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildWorld } from './world.js';
-import { createTraffic, stepTraffic } from './traffic.js';
+import { createTraffic, stepTraffic, poseTraffic } from './traffic.js';
 import { ChaseCamera } from './camera.js';
 
 // 导航卡片：剩余里程/时间（Driving Home），到达后自动开始新行程
@@ -114,6 +114,7 @@ export class RealityView {
       // stepTraffic 返回世界应后退的距离；静态世界按同距离滚动
       const dx = stepTraffic(this.traffic, dt);
       this.world.scrollStatics(dx);
+      poseTraffic(this.traffic, null, 0);
     } else {
       // 暂停时 egoSpeed 平滑减到 0，恢复时由跟车逻辑自然加速，无跳变
       this.traffic.egoSpeed += (0 - this.traffic.egoSpeed) * Math.min(1, dt * 3);

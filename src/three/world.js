@@ -28,7 +28,7 @@ function addColorAttribute(geometry, color) {
 }
 
 // 把一棵棕榈（树干 + 8 片叶子）合并成单个几何体，用顶点色区分材质
-function makePalmGeometry(h) {
+export function makePalmGeometry(h) {
   const parts = [];
   const trunk = new THREE.CylinderGeometry(0.14, 0.26, h, 8);
   trunk.translate(0, h / 2, 0);
