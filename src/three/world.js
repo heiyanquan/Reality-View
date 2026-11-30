@@ -231,20 +231,41 @@ function updateRockMatrices(mesh, data) {
 }
 
 function buildPalms(scene) {
-  // 每棵棕榈合并为单个几何体（顶点色区分树干/叶子），共享一个材质 → 每棵仅 1 次 draw call
+  // 所有棕榈树合并为单个 InstancedMesh（1 次 draw call），通过实例 scale 实现高度与树冠差异
   const palmMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide });
-  const palms = [];
+  const palmGeo = makePalmGeometry(7);
+  const palmData = [];
   for (let x = -126; x < 126; x += 21) {
     for (const side of [-1, 1]) {
-      const p = new THREE.Mesh(makePalmGeometry(6 + Math.random() * 2), palmMat);
-      p.position.set(x + Math.random() * 6, 0, side * (ROAD_HALF + 4.5 + Math.random() * 2));
-      p.rotation.y = Math.random() * Math.PI;
-      p.castShadow = true;
-      scene.add(p);
-      palms.push(p);
+      const sy = (6 + Math.random() * 2) / 7;
+      const sxz = 0.9 + Math.random() * 0.22;
+      palmData.push({
+        x: x + Math.random() * 6,
+        z: side * (ROAD_HALF + 4.5 + Math.random() * 2),
+        ry: Math.random() * Math.PI,
+        sxz,
+        sy,
+      });
     }
   }
-  return palms;
+  const palms = new THREE.InstancedMesh(palmGeo, palmMat, palmData.length);
+  palms.castShadow = true;
+  palms.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  updatePalmMatrices(palms, palmData);
+  scene.add(palms);
+  return { data: palmData, mesh: palms };
+}
+
+function updatePalmMatrices(mesh, data) {
+  for (let i = 0; i < data.length; i++) {
+    const p = data[i];
+    _dummy.position.set(p.x, 0, p.z);
+    _dummy.rotation.set(0, p.ry, 0);
+    _dummy.scale.set(p.sxz, p.sy, p.sxz);
+    _dummy.updateMatrix();
+    mesh.setMatrixAt(i, _dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
 }
 
 function buildBoats(scene) {
@@ -298,10 +319,11 @@ export function buildWorld(scene) {
       }
       updateDashMatrices(dashes.mesh, dashes.data);
 
-      for (const p of palms) {
-        p.position.x -= dx;
-        if (p.position.x < -126) p.position.x += CONVEYOR_SPAN;
+      for (const p of palms.data) {
+        p.x -= dx;
+        if (p.x < -126) p.x += CONVEYOR_SPAN;
       }
+      updatePalmMatrices(palms.mesh, palms.data);
 
       for (const r of sea.data) {
         r.x -= dx;

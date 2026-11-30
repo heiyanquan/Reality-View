@@ -26,19 +26,18 @@ const PATTERN = [
 ];
 
 /**
- * 预计算路径采样表。
- * @param {number} maxU 采样覆盖的最大里程（米），默认 80km
+ * 预计算单个周期的路径采样表，并通过周期平移实现真正无限延伸（O(1) 内存，永不耗尽）。
  */
-export function createPath(maxU = 80000) {
+export function createPath() {
   const px = [0], pz = [0], th = [0];
-  const corners = [];
-  let x = 0, z = 0, t = 0, u = 0, i = 0;
+  const baseCorners = [];
+  let x = 0, z = 0, t = 0, u = 0;
 
-  while (u < maxU) {
-    const seg = PATTERN[i++ % PATTERN.length];
+  for (let i = 0; i < PATTERN.length; i++) {
+    const seg = PATTERN[i];
     const u0 = u;
     const steps = Math.ceil(seg.len / DS);
-    const dth = seg.type === 'a' ? seg.dir * DS / ARC_R : 0;
+    const dth = seg.type === 'a' ? (seg.dir * (Math.PI / 2)) / steps : 0;
     for (let k = 0; k < steps; k++) {
       x += Math.cos(t) * DS;
       z += -Math.sin(t) * DS;
@@ -46,26 +45,55 @@ export function createPath(maxU = 80000) {
       u += DS;
       px.push(x); pz.push(z); th.push(t);
     }
-    if (seg.type === 'a') corners.push({ uStart: u0, uEnd: u, dir: seg.dir });
+    if (seg.type === 'a') baseCorners.push({ uStart: u0, uEnd: u, dir: seg.dir });
   }
 
-  const n = px.length;
+  // 单个周期的总弧长与周期终点位移（由于 3 左转 + 3 右转抵消，周期末航向 t 严格归零）
+  const cycleLen = u;
+  const cycleDx = x;
+  const cycleDz = z;
+  const maxIdx = px.length - 1;
 
-  /** u 处的路径点（弧长参数，世界/路径坐标） */
+  /** u 处的路径点（支持任意正负弧长，自动按周期展开，无 80km 上限） */
   function sample(uu) {
-    const f = Math.min(Math.max(uu / DS, 0), n - 1.001);
+    const k = Math.floor(uu / cycleLen);
+    const localU = uu - k * cycleLen;
+    const f = Math.min(Math.max(localU / DS, 0), maxIdx - 0.0001);
     const i0 = Math.floor(f), fr = f - i0;
     return {
-      x: px[i0] + (px[i0 + 1] - px[i0]) * fr,
-      z: pz[i0] + (pz[i0 + 1] - pz[i0]) * fr,
+      x: k * cycleDx + px[i0] + (px[i0 + 1] - px[i0]) * fr,
+      z: k * cycleDz + pz[i0] + (pz[i0 + 1] - pz[i0]) * fr,
       th: th[i0] + (th[i0 + 1] - th[i0]) * fr,
     };
+  }
+
+  /** 查询 [dist - range, dist + range] 范围内的转弯节点（跨周期自动展开） */
+  function cornersNear(dist, range, out = []) {
+    out.length = 0;
+    const kMin = Math.floor((dist - range) / cycleLen);
+    const kMax = Math.floor((dist + range) / cycleLen);
+    for (let k = kMin; k <= kMax; k++) {
+      const offset = k * cycleLen;
+      for (let i = 0; i < baseCorners.length; i++) {
+        const bc = baseCorners[i];
+        const uStart = bc.uStart + offset;
+        const uEnd = bc.uEnd + offset;
+        const mid = (uStart + uEnd) * 0.5;
+        const d = mid - dist;
+        if (Math.abs(d) < range) {
+          out.push({ c: { uStart, uEnd, dir: bc.dir }, d });
+        }
+      }
+    }
+    return out;
   }
 
   return {
     sample,
     heading: (uu) => sample(uu).th,
-    corners,
+    corners: baseCorners,
+    cornersNear,
+    cycleLen,
 
     /**
      * 把路径坐标 (u, 横向 z) 变换到"自车坐标系"：

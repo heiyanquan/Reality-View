@@ -36,6 +36,7 @@ src/
 ## 路由
 
 - `/` — Reality View 驾驶演示
+- `/gta6` — 海滨城市驾驶演示：沿 Ocean Drive 接近十字路口，红灯前停稳 3 秒，随后凭左转绿箭头进入 Palm Avenue。可暂停、切换俯视或重播路线。
 - `/about` — About 页
 - 未知路径重定向到 `/`；部署端 `wrangler.jsonc` 已配置 `not_found_handling: single-page-application`，支持客户端路由直达/刷新
 - 新增页面：在 `src/pages/` 建组件，在 `src/App.jsx` 的 `<Routes>` 里加 `<Route>`，需要时在 `TopNav` 加链接

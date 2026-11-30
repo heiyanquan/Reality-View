@@ -1,4 +1,12 @@
 #stage { position: fixed; inset: 0; z-index: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+.page-loading {
+  position: fixed; inset: 0; z-index: 30;
+  display: grid; place-items: center;
+  color: rgba(255,255,255,0.78);
+  background: #10151c;
+  font-size: 14px;
+}
 
 html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #050a0f; font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
 canvas { display: block; position: absolute; inset: 0; z-index: 0; }
@@ -168,6 +176,24 @@ button.active { background: rgba(16,185,129,0.2); border-color: #10b981; color: 
 .gta-bar-fill { height: 100%; border-radius: 5px; transition: width 0.3s; }
 .gta-bar-fill.health { background: linear-gradient(90deg, #ff5f6d, #ffb199); }
 .gta-bar-fill.armor { background: linear-gradient(90deg, #4da3ff, #9fd0ff); }
+.gta-route {
+  position: absolute; top: 18px; left: 18px;
+  display: grid; gap: 5px; padding: 10px 14px;
+  border: 1px solid #ffffff30; border-left: 3px solid #8fe9ec;
+  border-radius: 8px; background: #131421cf; color: #fff5ee;
+  backdrop-filter: blur(8px); font-size: 13px;
+}
+.gta-route strong { font-size: 16px; }
+.gta-route.waiting { border-left-color: #ff696a; }
+.gta-route.turning { border-left-color: #7dffab; }
+#toolbar.gta-toolbar { bottom: 142px; left: 26px; }
+#gta-cash { top: 66px; }
+@media (max-width: 580px) {
+  .gta-route { top: 66px; }
+  #gta-cash { top: 66px; right: 18px; font-size: 20px; }
+  #gta-speed-num { font-size: 56px; }
+  .gta-bar { width: min(135px, 24vw); }
+}
 #gta-stars {
   margin-top: 4px; font-size: 18px; letter-spacing: 3px; color: #ffd23f;
   text-shadow: 0 0 10px rgba(255, 210, 63, 0.7), 0 2px 4px rgba(0,0,0,0.5);

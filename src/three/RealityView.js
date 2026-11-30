@@ -58,9 +58,11 @@ export class RealityView {
 
     // 环境光照（IBL，让车漆有反射而不是死黑）
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.06);
-    this.scene.environment = envRT.texture;
+    const roomEnv = new RoomEnvironment();
+    this.envRT = pmrem.fromScene(roomEnv, 0.06);
+    this.scene.environment = this.envRT.texture;
     this.scene.environmentIntensity = 0.55;
+    roomEnv.dispose();
     pmrem.dispose();
 
     this.scene.fog = new THREE.FogExp2(0xa9c1cf, 0.0075);
@@ -145,6 +147,7 @@ export class RealityView {
   }
 
   dispose() {
+    if (this.disposed) return;
     this.disposed = true;
     if (this.rafId != null) cancelAnimationFrame(this.rafId);
     this.cam.dispose();
@@ -152,9 +155,11 @@ export class RealityView {
     this.scene.traverse(o => {
       if (o.isMesh || o.isInstancedMesh) {
         o.instanceMatrix?.dispose?.();
-        o.geometry?.dispose();
+        o.instanceColor?.dispose?.();
+        o.geometry?.dispose?.();
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) {
+          if (!m) continue;
           for (const k of Object.keys(m)) {
             if (m[k] && m[k].isTexture) m[k].dispose();
           }
@@ -162,6 +167,7 @@ export class RealityView {
         }
       }
     });
+    this.envRT?.dispose();
     this.renderer.dispose();
     c.remove();
   }

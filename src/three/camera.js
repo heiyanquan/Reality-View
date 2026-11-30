@@ -147,7 +147,14 @@ export class ChaseCamera {
   }
 
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
     const c = this.canvas;
+    if (this.drag.id != null && c.hasPointerCapture?.(this.drag.id)) {
+      c.releasePointerCapture?.(this.drag.id);
+    }
+    this.drag.active = false;
+    this.drag.id = null;
     c.removeEventListener('pointerdown', this._onPointerDown);
     c.removeEventListener('pointermove', this._onPointerMove);
     c.removeEventListener('pointerup', this._onPointerUp);
