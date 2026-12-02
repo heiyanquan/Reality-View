@@ -46,3 +46,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: dc98c70dac1969eb4575ba68deef38a0
+
+      - name: Smoke test
+        run: |
+          curl -fsS --retry 5 --retry-delay 3 https://cloudflare-backend.heiyanquan.workers.dev/api/health
+          curl -fsS --retry 5 --retry-delay 3 -o /dev/null -D /tmp/cors.txt -X OPTIONS \
+            -H "Origin: https://reality-view.heiyanquan.workers.dev" \
+            -H "Access-Control-Request-Method: POST" \
+            https://cloudflare-backend.heiyanquan.workers.dev/api/auth/login
+          grep -qi "access-control-allow-origin: https://reality-view.heiyanquan.workers.dev" /tmp/cors.txt
