@@ -10,8 +10,8 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "deploy:web": "pnpm --filter @reality-view/web deploy",
-    "deploy:api": "pnpm --filter @reality-view/api deploy",
+    "deploy:web": "pnpm --filter @reality-view/web run deploy",
+    "deploy:api": "pnpm --filter @reality-view/api run deploy",
     "db:migrate:local": "pnpm --filter @reality-view/api db:migrate:local",
     "db:migrate:remote": "pnpm --filter @reality-view/api db:migrate:remote"
   }
