@@ -42,3 +42,4 @@ jobs:
         run: |
           curl -fsS --retry 5 --retry-delay 3 -o /dev/null https://reality-view.heiyanquan.workers.dev/
           curl -fsS --retry 5 --retry-delay 3 -o /dev/null https://reality-view.heiyanquan.workers.dev/gta6
+          curl -fsS --retry 5 --retry-delay 3 -o /dev/null https://reality-view.heiyanquan.workers.dev/notes

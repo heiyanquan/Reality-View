@@ -7,6 +7,13 @@ Reality View 3D 驾驶演示及其后端服务，使用 pnpm workspace 管理。
 | `apps/web` | React 19 + Vite 8 + Three.js + React Router 7 | https://reality-view.heiyanquan.workers.dev |
 | `apps/api` | TypeScript + Hono 4 + D1 + JWT | https://cloudflare-backend.heiyanquan.workers.dev |
 
+## 已实现功能
+
+- 3D 驾驶演示：Reality View（FSD 风格）与 GTA6 风格海滨城市
+- 注册 / 登录 / 退出，Token 持久化，`/notes` 受保护路由
+- 笔记的新建、编辑、删除与分页
+- 顶栏 API 在线状态指示（轮询 `/api/health`，可点击重试）
+
 ## 目录结构
 
 ```
@@ -61,10 +68,14 @@ pnpm dev:api     # http://localhost:8787
 
 - 共享契约：`packages/shared/src/index.ts`（`User`、`Note`、`API_ROUTES`、错误结构等）。
 - 前端 API 客户端：`apps/web/src/lib/api.js`，自动携带 Bearer Token 并统一抛出 `ApiError`。
+- 认证状态：`apps/web/src/auth/AuthContext.jsx`；受保护路由：`apps/web/src/components/ProtectedRoute.jsx`。
+- 页面：`/login`、`/register`、`/notes`（登录后可访问）。
 - 环境变量：
   - 开发：`apps/web/.env.development` → `http://localhost:8787`
   - 生产：`apps/web/.env.production` → `https://cloudflare-backend.heiyanquan.workers.dev`
 - 后端 CORS 白名单在 `apps/api/wrangler.jsonc` 的 `CORS_ORIGIN`，已包含线上前端地址和本地 5173/8123 端口。
+
+> Token 当前存放在 `localStorage`，实现简单但不防 XSS；更高安全要求可改为 HttpOnly Cookie + CSRF，或短期 Access Token + Refresh Token。
 
 ## 部署
 
