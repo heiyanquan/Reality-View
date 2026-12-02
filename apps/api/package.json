@@ -1,0 +1,31 @@
+{
+  "name": "@reality-view/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript + Hono backend for Cloudflare Workers with D1 and JWT auth",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "typecheck:test": "tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.1",
+    "@reality-view/shared": "workspace:*",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.1",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.169.1"
+  }
+}

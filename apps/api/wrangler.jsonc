@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cloudflare-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    // 前端来源白名单：线上 Worker + 本地 Vite（含 start.cmd 使用的 8123 端口）
+    "CORS_ORIGIN": "https://reality-view.heiyanquan.workers.dev,http://localhost:5173,http://localhost:8123,http://127.0.0.1:8123,http://localhost:4173"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cloudflare-backend-db",
+      // 执行 `npx wrangler d1 create cloudflare-backend-db` 后，把返回的 database_id 填到这里
+      "database_id": "7a17cfda-5ea6-4728-8e8f-9ed0c745d272",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

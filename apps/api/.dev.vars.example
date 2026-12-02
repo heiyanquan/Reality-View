@@ -1,0 +1,7 @@
+# 复制为 .dev.vars 后填写。生成强随机值：
+#   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+JWT_SECRET=
+# 可选：PBKDF2 迭代次数，默认 100000
+# PBKDF2_ITERATIONS=100000
+# 可选：允许的前端来源，逗号分隔
+# CORS_ORIGIN=http://localhost:5173
