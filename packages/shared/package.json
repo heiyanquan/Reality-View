@@ -1,0 +1,10 @@
+{
+  "name": "@reality-view/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "前后端共享的 API 类型、路径与响应结构",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

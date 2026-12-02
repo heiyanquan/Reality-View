@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: API typecheck
+        run: pnpm --filter @reality-view/api typecheck
+
+      - name: API test typecheck
+        run: pnpm --filter @reality-view/api typecheck:test
+
+      - name: API tests
+        run: pnpm --filter @reality-view/api test
+
+      - name: Web build
+        run: pnpm --filter @reality-view/web build
+
+      - name: API bundle check
+        run: pnpm --filter @reality-view/api exec wrangler deploy --dry-run --outdir dist

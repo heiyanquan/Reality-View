@@ -1,5 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
 allowBuilds:
   esbuild: true
   workerd: true
+
 minimumReleaseAgeExclude:
   - vite@8.4.0
