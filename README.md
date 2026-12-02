@@ -97,5 +97,6 @@ D1 表结构变更不随部署自动执行，需手动运行 `pnpm db:migrate:re
 
 ## 子项目文档
 
+- 交接文档：`HANDOFF.md`（当前进度、验证方式、已知限制、下一步）
 - 前端：`apps/web/README.md`
 - 后端 API：`apps/api/README.md`
